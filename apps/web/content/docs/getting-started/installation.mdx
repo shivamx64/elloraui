@@ -1,0 +1,127 @@
+---
+title: Installation
+description: Install the package or copy components into your project.
+category: Getting Started
+---
+
+ElloraUI supports two installation paths. Pick one per project; there is no
+need to mix them.
+
+## Prerequisites
+
+- React 19
+- Tailwind CSS v4
+- TypeScript 5 or newer (recommended)
+
+## Option A — install the package
+
+```bash
+pnpm add @elloraui/ui
+```
+
+Import the token stylesheet once, after Tailwind:
+
+```css
+/* app/globals.css */
+@import "tailwindcss";
+@import "@elloraui/ui/styles.css";
+```
+
+Then use any component from the package root:
+
+```tsx
+import { Button, Input } from "@elloraui/ui";
+```
+
+The package ships ESM and CommonJS builds, TypeScript declarations and a
+single stylesheet. It has no provider and no runtime wrapper.
+
+<Callout type="info">
+
+Tailwind v4 ignores `node_modules` during automatic content detection. The
+published stylesheet includes an `@source` directive for the package output,
+so component classes are generated without extra configuration.
+
+</Callout>
+
+## Option B — copy the source
+
+```bash
+pnpm dlx @elloraui/cli add button
+```
+
+The CLI resolves the component and its local helpers from the bundled
+registry, then writes them into `components/ui`:
+
+```text
+components/ui/button.tsx
+components/ui/spinner.tsx
+components/ui/ellora/lib/cn.ts
+components/ui/ellora/lib/variants.ts
+components/ui/ellora/styles/index.css
+...
+```
+
+It also installs any missing npm dependencies (`clsx`, `tailwind-merge`,
+`class-variance-authority`) unless you pass `--no-install`.
+
+Import the token stylesheet once in your global CSS. Adjust the relative path
+if your global stylesheet lives somewhere else:
+
+```css
+/* app/globals.css */
+@import "tailwindcss";
+@import "../components/ui/ellora/styles/index.css";
+```
+
+Then import the component from your own tree:
+
+```tsx
+import { Button } from "@/components/ui/button";
+```
+
+## Add several components
+
+```bash
+pnpm dlx @elloraui/cli add input label textarea
+```
+
+## Add everything
+
+```bash
+pnpm dlx @elloraui/cli add --all
+```
+
+## Removing components
+
+```bash
+pnpm dlx @elloraui/cli remove button
+```
+
+`remove` only deletes files that still match what the CLI installed. If you
+edited a file, it keeps it and tells you; pass `--force` to remove it anyway.
+
+<Callout type="warning">
+
+There is intentionally no `update` command. Copied source belongs to you;
+re-running `add --overwrite` would discard your edits. Update the package
+dependency instead if you chose Option A.
+
+</Callout>
+
+## Manual install
+
+Prefer not to use the CLI? Every component is published as a registry item at
+`https://elloraui.com/r/<name>.json`, including the exact source of its local
+dependencies. Copy the files you need, keep the relative imports intact and
+install the npm dependencies listed in the item.
+
+## Verifying the setup
+
+- The component renders with the monochrome tokens (not default Tailwind
+  colors).
+- Keyboard focus is visible on interactive controls.
+- `dark` on `<html>` switches the palette without a flash of unstyled content.
+
+If a command or import from this page fails, that is a bug — please open an
+issue on GitHub.

@@ -1,0 +1,164 @@
+---
+title: Avatar
+description: User faces — images, initials and proper fallbacks.
+category: Components
+---
+
+Displays a person. Images with graceful fallback to initials — when the
+image is missing or fails to load, the `fallback` appears automatically.
+
+<ComponentPreview label="Avatar sizes" code={`"use client";
+
+import * as React from "react";
+import { Avatar } from "@elloraui/ui";
+
+function Row(props: React.HTMLAttributes<HTMLDivElement>) {
+  return (
+    <div className="flex flex-wrap items-center justify-center gap-3" {...props} />
+  );
+}
+
+export function AvatarSizes() {
+  return (
+    <Row>
+      <Avatar size="xs" fallback="SX" aria-label="Shivam" />
+      <Avatar size="sm" fallback="SX" aria-label="Shivam" />
+      <Avatar size="md" fallback="SX" aria-label="Shivam" />
+      <Avatar size="lg" fallback="SX" aria-label="Shivam" />
+      <Avatar size="xl" fallback="SX" aria-label="Shivam" />
+    </Row>
+  );
+}`} filename="avatar-demo.tsx">
+
+{/* prettier-ignore */}
+<demos.FeedbackDisplay.AvatarSizes />
+
+</ComponentPreview>
+
+## Installation
+
+<Install slug="avatar" />
+
+
+## Usage
+
+Import the component from `@elloraui/ui` and compose it with your own content:
+
+```tsx
+import { Avatar } from "@elloraui/ui";
+
+export function UserAvatar() {
+  return (
+    <Avatar
+      src="/avatars/ada.png"
+      fallback="AL"
+      aria-label="Ada Lovelace"
+    />
+  );
+}
+```
+
+
+## Examples
+
+Each example pairs a live preview with copyable source.
+
+## Sizes
+
+`xs` (24px), `sm` (32px), `md` (40px), `lg` (48px) and `xl` (64px). Pick
+`sm` for comments, `md` for lists, `xl` for profile pages.
+
+## Fallback
+
+Initials make identity readable even before images load:
+
+<ComponentPreview label="Fallbacks" code={`import { Avatar } from "@elloraui/ui";
+
+export function AvatarFallbacks() {
+  return (
+    <div className="flex items-center gap-3">
+      <Avatar
+        src="/logos/elloraui-logo.png"
+        fallback="EL"
+        aria-label="ElloraUI logo"
+        className="bg-white"
+      />
+      <Avatar aria-label="MK" className="bg-soft" />
+      <Avatar
+        aria-label="Unknown"
+        shape="rounded"
+        fallback="★"
+        className="bg-soft"
+      />
+    </div>
+  );
+}`} filename="avatar-fallbacks.tsx">
+
+{/* prettier-ignore */}
+<demos.FeedbackDisplay.AvatarFallback />
+
+</ComponentPreview>
+
+```tsx
+import { Avatar } from "@elloraui/ui";
+
+export function Member({ name }: { name: string }) {
+  const initials = name
+    .split(" ")
+    .map((word) => word[0])
+    .join("")
+    .slice(0, 2);
+
+  return <Avatar src={undefined} fallback={initials} aria-label={name} />;
+}
+```
+
+## Shapes
+
+`circle` (default), `rounded` (squircle) and `square` for product contexts
+or channel avatars.
+
+## Accessibility
+
+- Always pass `aria-label` so the avatar has a name — an image's `alt` alone
+  isn't announced when the image loads late.
+- The `alt` prop defaults to the label; override it only for image-specific
+  text.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: "size",
+      type: '"xs" | "sm" | "md" | "lg" | "xl"',
+      default: "md",
+      description: "Diameter of the avatar.",
+    },
+    {
+      name: "shape",
+      type: '"circle" | "rounded" | "square"',
+      default: "circle",
+      description: "Corner treatment.",
+    },
+    {
+      name: "src",
+      type: "string",
+      description: "Image source; renders fallback on error.",
+    },
+    {
+      name: "fallback",
+      type: "ReactNode",
+      description: "Shown when the image is missing or fails.",
+    },
+    {
+      name: "aria-label",
+      type: "string",
+      description: "Accessible name (used as image alt by default).",
+    },
+  ]}
+/>
+
+## Credits
+
+Built and maintained by the ElloraUI team. API conventions follow the accessible patterns established by Radix UI and shadcn/ui.

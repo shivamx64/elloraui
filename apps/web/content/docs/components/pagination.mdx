@@ -1,0 +1,141 @@
+---
+title: Pagination
+description: Page traversal over large datasets with auto-ellipsis and edge buttons.
+category: Components
+---
+
+Move through datasets that are too large for one screen. The button window
+keeps first and last pages visible, inserts an ellipsis when the range is
+long, and disables Previous / Next at the ends.
+
+<ComponentPreview label="Basic" code={`"use client";
+
+import { Pagination } from "@elloraui/ui";
+
+export function PaginationBasic() {
+  return (
+    <div className="flex flex-col items-center gap-6">
+      <Pagination pageCount={7} />
+      <Pagination page={3} pageCount={7} />
+    </div>
+  );
+}`} filename="pagination-demo.tsx">
+
+{/* prettier-ignore */}
+<demos.Navigation.PaginationBasic />
+
+</ComponentPreview>
+
+## Installation
+
+<Install slug="pagination" />
+
+## Usage
+
+`Pagination` is self-contained. Give it the total page count and it manages
+the current page (uncontrolled by default):
+
+```tsx
+import { Pagination } from "@elloraui/ui";
+
+export function List() {
+  return <Pagination pageCount={12} />;
+}
+```
+
+Everything is controllable when you need to persist or drive it:
+
+<ComponentPreview label="Controlled" code={`import * as React from "react";
+import { Pagination } from "@elloraui/ui";
+
+export function ControlledPagination() {
+  const [page, setPage] = React.useState(1);
+
+  return (
+    <div className="flex flex-col items-center gap-4">
+      <p className="text-sm text-muted">
+        Page{" "}
+        <span className="font-medium text-foreground">
+          {String(page).padStart(2, "0")}
+        </span>{" "}
+        of 12
+      </p>
+      <Pagination page={page} pageCount={12} onPageChange={setPage} />
+    </div>
+  );
+}`} filename="pagination-controlled.tsx">
+
+{/* prettier-ignore */}
+<demos.Navigation.PaginationControlled />
+
+</ComponentPreview>
+
+```tsx
+export function List() {
+  const [page, setPage] = useState(1);
+  return (
+    <Pagination
+      page={page}
+      pageCount={12}
+      onPageChange={setPage}
+    />
+  );
+}
+```
+
+
+## Examples
+
+Each example pairs a live preview with copyable source.
+
+## Buttons
+
+Pass `withDirectional={false}` to hide the Previous / Next controls when you
+have your own (for example, "Load more").
+
+## Accessibility
+
+- Every page is a real `<button>`; the active page is marked
+  `aria-current="page"`.
+- Ellipses are hidden from the accessibility tree.
+- Prev / Next carry `aria-label` and are disabled at the edges, so keyboard
+  users never trap themselves.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: "pageCount",
+      type: "number",
+      required: true,
+      description: "Total number of pages.",
+    },
+    {
+      name: "page",
+      type: "number",
+      description: "Controlled current page (1-based).",
+    },
+    {
+      name: "defaultPage",
+      type: "number",
+      default: "1",
+      description: "Initial page when uncontrolled.",
+    },
+    {
+      name: "onPageChange",
+      type: "(page: number) => void",
+      description: "Called with the new page when the user navigates.",
+    },
+    {
+      name: "withDirectional",
+      type: "boolean",
+      default: "true",
+      description: "Render Previous / Next controls.",
+    },
+  ]}
+/>
+
+## Credits
+
+Built and maintained by the ElloraUI team. API conventions follow the accessible patterns established by Radix UI and shadcn/ui.

@@ -1,0 +1,135 @@
+---
+title: Introduction
+description: Learn how ElloraUI works and which installation path fits your team.
+category: Getting Started
+---
+
+Welcome to **ElloraUI** — a monochrome component library for React and
+Tailwind CSS v4. It is designed to be read, not just imported.
+
+<Callout>
+
+ElloraUI gives you two legitimate paths: install `@elloraui/ui` as a normal
+npm dependency, or copy component source into your repository with the CLI.
+The components are the same; only the ownership model changes.
+
+</Callout>
+
+## Why ElloraUI?
+
+Most UI libraries force a choice between consistency and control:
+
+- **Design systems** keep a team consistent, but every change becomes an
+  upstream migration.
+- **Hand-rolled components** stay flexible, but drift — no shared tokens, no
+  accessibility baseline, no design language.
+
+ElloraUI sits between them. It provides a small, strict visual language —
+black, white and neutral grays — plus components that are ordinary React,
+typed end to end and built on semantic tokens.
+
+### What you get
+
+- **Accessible primitives** — semantic HTML, visible focus, keyboard
+  interaction and correct ARIA are part of the implementation, not an add-on.
+- **A token-driven base** — colors, type, spacing, radius, shadow, motion,
+  z-index and breakpoints live in one stylesheet and map to Tailwind utilities.
+- **Light and dark mode** — every surface and text token has a dark pairing.
+  Swap by adding a `.dark` class.
+- **Two distribution models** — install the package, or copy the source and
+  edit it without limits.
+
+## Two ways to use it
+
+### 1. Install the package
+
+Best when you want a stable dependency and automatic updates.
+
+```bash
+pnpm add @elloraui/ui
+```
+
+```css
+/* app/globals.css */
+@import "tailwindcss";
+@import "@elloraui/ui/styles.css";
+```
+
+```tsx
+import { Button } from "@elloraui/ui";
+
+export function Actions() {
+  return <Button>Deploy project</Button>;
+}
+```
+
+### 2. Copy the source
+
+Best when you want to own every line and change anything without forking.
+
+```bash
+pnpm dlx @elloraui/cli add button
+```
+
+The CLI writes `components/ui/button.tsx`, the shared helpers it needs and the
+token stylesheet. Import the tokens once in your global CSS:
+
+```css
+@import "../components/ui/ellora/styles/index.css";
+```
+
+Then import the component from your own tree:
+
+```tsx
+import { Button } from "@/components/ui/button";
+```
+
+Both paths produce the same component. The copy path simply moves ownership
+into your repository.
+
+## Design language
+
+ElloraUI is deliberately restrained:
+
+- **Monochrome surfaces** — `background`, `surface`, `raised`, `soft` build a
+  depth hierarchy without hue.
+- **Text scale** — Display, Heading, Title, Body, Caption and Code with a
+  consistent rhythm and tight tracking.
+- **Semantic lines** — `line` and `line-strong` define every hairline, so
+  borders adapt automatically when the theme changes.
+- **Motion with respect** — short durations, standard ease curves and
+  `prefers-reduced-motion` handling in every animated primitive.
+
+The full token map is documented under [Theming](../guides/theming).
+
+## What ships in 0.1.0
+
+The package exports the full current catalog. The initial release is
+validated around ten core components:
+
+| Area       | Components                                      |
+| ---------- | ----------------------------------------------- |
+| Actions    | Button                                          |
+| Forms      | Input, Textarea, Checkbox, Switch               |
+| Data       | Badge, Avatar                                   |
+| Layout     | Separator                                       |
+| Navigation | Tabs                                            |
+| Feedback   | Toast                                           |
+
+Additional components are available in the catalog and documented alongside
+the core set. Components that are still being hardened are labeled on the
+[roadmap](/roadmap) rather than presented as finished.
+
+## Next steps
+
+- Follow the [installation guide](./installation) for package or source setup.
+- Read the [CLI reference](./cli) for `add`, `list` and `remove`.
+- Browse the [component catalog](../components/button).
+- Read the [theming guide](../guides/theming) to tune tokens to your brand.
+
+<Callout type="note">
+
+ElloraUI is **free for all** today. The catalog may grow PRO-tier additions
+later; free components stay free.
+
+</Callout>

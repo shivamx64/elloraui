@@ -1,0 +1,140 @@
+---
+title: Popover
+description: A floating card anchored to a trigger — rich, dismissible content.
+category: Components
+---
+
+A floating card anchored to a trigger, for content that's richer than a menu
+but less than a modal. It flips before it leaves the viewport, closes on
+Escape or an outside click, and stays put while you study or interact with
+it.
+
+<ComponentPreview label="Quick actions" code={`"use client";
+
+import { Popover, PopoverTrigger, PopoverContent, Button } from "@elloraui/ui";
+import { Sparkles, Sun } from "lucide-react";
+
+export function PopoverBasic() {
+  return (
+    <Popover>
+      <PopoverTrigger asChild>
+        <Button variant="outline">
+          Quick actions
+          <Sparkles className="size-4" />
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent className="w-72">
+        <div className="space-y-1">
+          {["New project", "Invite member", "Change theme", "Run report"].map(
+            (action) => (
+              <button
+                key={action}
+                type="button"
+                className="flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-left text-sm text-muted transition-colors hover:bg-soft hover:text-foreground"
+              >
+                <Sun className="size-4 text-faint" /> {action}
+              </button>
+            )
+          )}
+        </div>
+      </PopoverContent>
+    </Popover>
+  );
+}`} filename="popover-demo.tsx">
+
+{/* prettier-ignore */}
+<demos.Overlays.PopoverBasic />
+
+</ComponentPreview>
+
+## Installation
+
+<Install slug="popover" />
+
+## Usage
+
+```tsx
+import { Popover, PopoverTrigger, PopoverContent } from "@elloraui/ui";
+
+<Popover>
+  <PopoverTrigger asChild>
+    <Button variant="outline">Quick actions</Button>
+  </PopoverTrigger>
+  <PopoverContent className="w-72">
+    <div className="grid gap-1 text-sm">
+      <a href="/settings">Project settings</a>
+      <a href="/members">Manage members</a>
+    </div>
+  </PopoverContent>
+</Popover>
+```
+
+`PopoverContent` positions itself relative to the trigger and takes the usual
+floating props: `placement` (default `bottom`), `align`, `offset`, and the
+`className` width that fits your content.
+
+
+## Examples
+
+Each example pairs a live preview with copyable source.
+
+## Why Popover over Dialog
+
+|                  | Popover | Dialog |
+| ---------------- | ------- | ------ |
+| Blocks the page  | No      | Yes    |
+| Traps focus      | No      | Yes    |
+| Closes on outside | Yes     | Yes    |
+| Needs a title    | No      | Yes    |
+
+Popovers are for lightweight, dismissible enhancements; anything that has to
+be answered should stay a dialog.
+
+## Keyboard
+
+`Escape` closes and returns focus to the trigger. Clicking outside (pointer
+press) closes too, so the menu never fights clicks that land elsewhere.
+
+## Accessibility
+
+The content is exposed with `role="dialog"`; the trigger accepts an
+`aria-label` when it is icon-only.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: "open",
+      type: "boolean",
+      description: "Controlled open state.",
+    },
+    {
+      name: "onOpenChange",
+      type: "(open: boolean) => void",
+      description: "Called when the popover opens or closes.",
+    },
+    {
+      name: "placement",
+      type: "Placement",
+      default: '"bottom"',
+      description: "Side the card prefers to appear on.",
+    },
+    {
+      name: "offset",
+      type: "number",
+      default: "8",
+      description: "Gap between the trigger and the card.",
+    },
+    {
+      name: "asChild",
+      type: "boolean",
+      default: "false",
+      description: "Merge trigger styles into your own element.",
+    },
+  ]}
+/>
+
+## Credits
+
+Built and maintained by the ElloraUI team. API conventions follow the accessible patterns established by Radix UI and shadcn/ui.

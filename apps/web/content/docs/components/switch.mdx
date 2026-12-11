@@ -1,0 +1,168 @@
+---
+title: Switch
+description: A binary toggle, screen-reader friendly with a smooth thumb motion.
+category: Components
+---
+
+A binary toggle for settings — dark mode, notifications, autoplay. Built as
+a real button with the `switch` ARIA role, so it announces state and responds
+to `Enter`/`Space` natively.
+
+<ComponentPreview label="Switch" code={`"use client";
+
+import * as React from "react";
+import { Switch } from "@elloraui/ui";
+
+export function SwitchDemo() {
+  const [notifications, setNotifications] = React.useState(true);
+
+  return (
+    <div className="grid w-full max-w-sm gap-3">
+      <div className="flex items-center justify-between rounded-lg border border-line bg-surface p-3.5">
+        <div>
+          <p className="text-sm font-medium text-foreground">Notifications</p>
+          <p className="text-[13px] text-faint">Get notified about activity</p>
+        </div>
+        <Switch
+          checked={notifications}
+          onCheckedChange={setNotifications}
+          aria-label="Toggle notifications"
+        />
+      </div>
+
+      <div className="flex items-center justify-between rounded-lg border border-line bg-surface p-3.5">
+        <div>
+          <p className="text-sm font-medium text-foreground">Dark mode</p>
+          <p className="text-[13px] text-faint">Prefer reduced brightness</p>
+        </div>
+        <Switch defaultChecked aria-label="Toggle dark mode" />
+      </div>
+    </div>
+  );
+}`} filename="switch-demo.tsx">
+
+{/* prettier-ignore */}
+<demos.Forms.SwitchDemo />
+
+</ComponentPreview>
+
+## Installation
+
+<Install slug="switch" />
+
+
+## Usage
+
+Import the component from `@elloraui/ui` and compose it with your own content:
+
+```tsx
+import * as React from "react";
+import { Switch } from "@elloraui/ui";
+
+export function DarkMode() {
+  const [enabled, setEnabled] = React.useState(false);
+
+  return (
+    <Switch
+      checked={enabled}
+      onCheckedChange={setEnabled}
+      aria-label="Dark mode"
+    />
+  );
+}
+```
+
+
+## Examples
+
+Each example pairs a live preview with copyable source.
+
+## Sizes
+
+<ComponentPreview label="Switch sizes" code={`import { Switch } from "@elloraui/ui";
+
+export function SwitchSizes() {
+  return (
+    <div className="flex items-center gap-6">
+      <Switch size="sm" defaultChecked aria-label="Small switch" />
+      <Switch defaultChecked aria-label="Medium switch" />
+      <Switch size="lg" defaultChecked aria-label="Large switch" />
+    </div>
+  );
+}`} filename="switch-switch-sizes.tsx">
+
+
+
+<demos.Forms.SwitchSizes />
+
+</ComponentPreview>
+
+`sm` (compact), `md` (default) and `lg` (touch-first rows).
+
+## Controlled / uncontrolled
+
+Works both ways. For forms reach for the uncontrolled `defaultChecked`;
+drive it yourself with `checked` + `onCheckedChange` when another element
+needs to react to the toggle:
+
+```tsx
+import * as React from "react";
+import { Switch } from "@elloraui/ui";
+
+export function Notifications() {
+  const [enabled, setEnabled] = React.useState(true);
+
+  return (
+    <Switch
+      checked={enabled}
+      onCheckedChange={setEnabled}
+      aria-label="Toggle notifications"
+    />
+  );
+}
+```
+
+## Accessibility
+
+- The switch renders `role="switch"` and is keyboard-operable (Enter/Space).
+- Always pass an accessible name via `aria-label` (or visible text child) —
+  the thumb alone has no meaning for screen readers.
+- The checked state is conveyed to AT in addition to the visual thumb.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: "size",
+      type: '"sm" | "md" | "lg"',
+      default: "md",
+      description: "Width of the track and thumb.",
+    },
+    {
+      name: "checked",
+      type: "boolean",
+      description: "Controlled on/off state.",
+    },
+    {
+      name: "defaultChecked",
+      type: "boolean",
+      default: "false",
+      description: "Initial state (uncontrolled).",
+    },
+    {
+      name: "onCheckedChange",
+      type: "(checked: boolean) => void",
+      description: "Called when the toggle flips.",
+    },
+    {
+      name: "aria-label",
+      type: "string",
+      description: "Accessible name, required when no visible text.",
+    },
+  ]}
+/>
+
+## Credits
+
+Built and maintained by the ElloraUI team. API conventions follow the accessible patterns established by Radix UI and shadcn/ui.

@@ -1,0 +1,126 @@
+---
+title: Spinner
+description: A tiny, self-contained loading indicator for inline busy states.
+category: Components
+---
+
+A lightweight loading indicator for inline busy states — save buttons,
+sync toasts, table row actions. For whole panels, prefer `Progress` or
+`Skeleton`.
+
+<ComponentPreview label="Spinner sizes" code={`"use client";
+
+import * as React from "react";
+import { Spinner } from "@elloraui/ui";
+
+function Row(props: React.HTMLAttributes<HTMLDivElement>) {
+  return (
+    <div className="flex flex-wrap items-center justify-center gap-3" {...props} />
+  );
+}
+
+export function SpinnerSizes() {
+  return (
+    <Row>
+      <Spinner size="xs" />
+      <Spinner size="sm" />
+      <Spinner size="md" />
+      <Spinner size="lg" />
+      <Spinner size="xl" />
+    </Row>
+  );
+}`} filename="spinner-demo.tsx">
+
+{/* prettier-ignore */}
+<demos.FeedbackDisplay.SpinnerSizes />
+
+</ComponentPreview>
+
+## Installation
+
+<Install slug="spinner" />
+
+
+## Usage
+
+Import the component from `@elloraui/ui` and compose it with your own content:
+
+```tsx
+import { Spinner } from "@elloraui/ui";
+
+export function Saving() {
+  return (
+    <div className="flex items-center gap-2 text-sm text-muted">
+      <Spinner size="sm" />
+      Saving…
+    </div>
+  );
+}
+```
+
+
+## Examples
+
+Each example pairs a live preview with copyable source.
+
+## With a label
+
+Pass `label` to render the spinner with `role="status"` so screen readers
+announce the state:
+
+<ComponentPreview label="Labeled spinner" code={`import { Spinner } from "@elloraui/ui";
+
+export function SigningIn() {
+  return (
+    <div className="flex items-center gap-2.5 text-sm text-muted">
+      <Spinner size="sm" />
+      Signing you in…
+    </div>
+  );
+}`} filename="spinner-labeled-spinner.tsx">
+
+{/* prettier-ignore */}
+<demos.FeedbackDisplay.SpinnerLabeled />
+
+</ComponentPreview>
+
+```tsx
+import { Spinner } from "@elloraui/ui";
+
+export function Saving() {
+  return <Spinner size="sm" label="Saving" />;
+}
+```
+
+## Sizes
+
+`xs` (14px) for inline icons, `sm` (18px) for buttons, `md` (22px) and `lg`
+(30px) for empty states, `xl` (38px) for full-page loads.
+
+## Accessibility
+
+- Without a `label` the spinner is decorative and hidden from assistive tech
+  — pair it with visible text ("Signing you in…") instead.
+- Motion respects `prefers-reduced-motion` and falls back to a static glyph.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: "size",
+      type: '"xs" | "sm" | "md" | "lg" | "xl"',
+      default: "md",
+      description: "Diameter of the spinner.",
+    },
+    {
+      name: "label",
+      type: "string",
+      description: "Announced as a live status when present.",
+    },
+  ]}
+/>
+
+## Credits
+
+Built and maintained by the ElloraUI team. API conventions follow the accessible patterns established by Radix UI and shadcn/ui.

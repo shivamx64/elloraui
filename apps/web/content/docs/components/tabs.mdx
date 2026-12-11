@@ -1,0 +1,159 @@
+---
+title: Tabs
+description: Switch between grouped panels with full keyboard landmarks.
+category: Components
+---
+
+Tabs flip between grouped views without leaving the page. The whole group is
+wired with the WAI-ARIA tabs pattern — arrow keys, Home/End, and a labelled
+tabpanel — so it behaves like the platform tabs it resembles.
+
+<ComponentPreview label="Tabs — default" code={`"use client";
+
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@elloraui/ui";
+import { User, Bell, SlidersHorizontal } from "lucide-react";
+
+export function TabsDefault() {
+  return (
+    <Tabs defaultValue="account">
+      <TabsList>
+        <TabsTrigger value="account">Account</TabsTrigger>
+        <TabsTrigger value="billing">Billing</TabsTrigger>
+        <TabsTrigger value="team">Team</TabsTrigger>
+      </TabsList>
+      <TabsContent value="account">
+        <div className="flex items-center gap-3 rounded-lg border border-line bg-surface p-4 text-sm text-muted">
+          <User className="size-4" /> Account settings live here — profile,
+          email and password.
+        </div>
+      </TabsContent>
+      <TabsContent value="billing">
+        <div className="flex items-center gap-3 rounded-lg border border-line bg-surface p-4 text-sm text-muted">
+          <Bell className="size-4" /> Invoices, payment methods and plans.
+        </div>
+      </TabsContent>
+      <TabsContent value="team">
+        <div className="flex items-center gap-3 rounded-lg border border-line bg-surface p-4 text-sm text-muted">
+          <SlidersHorizontal className="size-4" /> Add and manage teammates.
+        </div>
+      </TabsContent>
+    </Tabs>
+  );
+}`} filename="tabs-demo.tsx">
+
+{/* prettier-ignore */}
+<demos.Navigation.TabsDefault />
+
+</ComponentPreview>
+
+## Installation
+
+<Install slug="tabs" />
+
+## Usage
+
+```tsx
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@elloraui/ui";
+
+<Tabs defaultValue="account">
+  <TabsList aria-label="Account settings">
+    <TabsTrigger value="account">Account</TabsTrigger>
+    <TabsTrigger value="billing">Billing</TabsTrigger>
+  </TabsList>
+  <TabsContent value="account">…</TabsContent>
+  <TabsContent value="billing">…</TabsContent>
+</Tabs>
+```
+
+`Tabs` owns the active tab (or takes `value` / `onValueChange`). Triggers and
+panels are matched by `value`, and ids are generated so `aria-controls` and
+`aria-labelledby` stay in sync even with multiple tab groups on a page.
+
+
+## Examples
+
+Each example pairs a live preview with copyable source.
+
+## Variants
+
+`TabsList` accepts a `variant`:
+
+| Variant  | Look                                  |
+| -------- | ------------------------------------- |
+| `tabs`   | Underline style, border-bottom track (default). |
+| `pills`  | Soft pill track, active pill filled.  |
+
+<ComponentPreview label="Tabs — pills" code={`import * as React from "react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@elloraui/ui";
+
+export function PillTabs() {
+  const [tab, setTab] = React.useState("notes");
+
+  return (
+    <Tabs value={tab} onValueChange={setTab}>
+      <TabsList variant="pills">
+        <TabsTrigger value="notes">Notes</TabsTrigger>
+        <TabsTrigger value="reminders">Reminders</TabsTrigger>
+        <TabsTrigger value="archive">Archive</TabsTrigger>
+      </TabsList>
+      <TabsContent value="notes">Quick thoughts and links.</TabsContent>
+      <TabsContent value="reminders">Follow-ups, scheduled.</TabsContent>
+      <TabsContent value="archive">Everything you tuck away.</TabsContent>
+    </Tabs>
+  );
+}`} filename="tabs-tabs-pills.tsx">
+
+{/* prettier-ignore */}
+<demos.Navigation.TabsPills />
+
+</ComponentPreview>
+
+## Keyboard
+
+| Key         | Behavior                              |
+| ----------- | ------------------------------------- |
+| `→` / `↓`   | Next tab, wrapping.                   |
+| `←` / `↑`   | Previous tab, wrapping.               |
+| `Home` / `End` | First / last tab.                  |
+| `Tab`       | Leave the list, focus the active panel. |
+| `Enter` / `Space` | Activates the focused tab.    |
+
+## Accessibility
+
+- The list is `role="tablist"`; triggers are `role="tab"` with
+  `aria-selected`, `aria-controls` and ids.
+- The active panel is `role="tabpanel"` labelled by its trigger.
+- Focus stays on the active tab while arrow keys move it — the classic
+  "roving focus" pattern.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: "value",
+      type: "string",
+      description: "Controlled active tab.",
+    },
+    {
+      name: "defaultValue",
+      type: "string",
+      description: "Initially active tab when uncontrolled.",
+    },
+    {
+      name: "onValueChange",
+      type: "(value: string) => void",
+      description: "Called when the active tab changes.",
+    },
+    {
+      name: "variant",
+      type: '"tabs" | "pills"',
+      default: '"tabs"',
+      description: "Set on `TabsList`; visual style of the tab list.",
+    },
+  ]}
+/>
+
+## Credits
+
+Built and maintained by the ElloraUI team. API conventions follow the accessible patterns established by Radix UI and shadcn/ui.

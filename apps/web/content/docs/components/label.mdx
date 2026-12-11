@@ -1,0 +1,96 @@
+---
+title: Label
+description: The text that names a field — programmatically tied to its input.
+category: Components
+---
+
+A styled `<label>` with the same `htmlFor` wiring you already use. Slots a
+`size` scale for compact and large forms, and clicks always focus the bound
+field — the accessible thing to do.
+
+<ComponentPreview
+  label="Label with input"
+  filename="label-demo.tsx"
+  code={`import { Input, Label } from "@elloraui/ui";
+
+export function EmailField() {
+  return (
+    <div className="grid w-full max-w-sm gap-2">
+      <Label htmlFor="email">Email</Label>
+      <Input id="email" name="email" type="email" placeholder="you@company.com" />
+    </div>
+  );
+}`}
+>
+  <div className="grid w-full max-w-sm gap-2">
+    <ui.Label htmlFor="preview-email">Email</ui.Label>
+    <ui.Input
+      id="preview-email"
+      name="preview-email"
+      type="email"
+      placeholder="you@company.com"
+    />
+  </div>
+</ComponentPreview>
+
+## Installation
+
+<Install slug="label" />
+
+## Usage
+
+```tsx
+import { Input, Label } from "@elloraui/ui";
+
+export function EmailField() {
+  return (
+    <>
+      <Label htmlFor="email">Email</Label>
+      <Input name="email" id="email" type="email" placeholder="you@company.com" />
+    </>
+  );
+}
+```
+
+Pair the two and the association is announced to screen readers for free —
+no ARIA required.
+
+
+## Examples
+
+Each example pairs a live preview with copyable source.
+
+## Sizes
+
+`sm` for dense settings rows, `md` for standard forms, `lg` for larger
+first-run pages. The weight stays `font-medium` so fields read clearly
+without shouting.
+
+## Accessibility
+
+- Always tie the label to its input with `htmlFor` + `id` (or wrap the input
+  inside the label element).
+- A visible label outperforms `placeholder` as the only hint — placeholders
+  disappear once the user types.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: "size",
+      type: '"sm" | "md" | "lg"',
+      default: "md",
+      description: "Type scale for the label text.",
+    },
+    {
+      name: "htmlFor",
+      type: "string",
+      description: "Id of the field this label belongs to.",
+    },
+  ]}
+/>
+
+## Credits
+
+Built and maintained by the ElloraUI team. API conventions follow the accessible patterns established by Radix UI and shadcn/ui.

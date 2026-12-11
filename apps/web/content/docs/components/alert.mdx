@@ -1,0 +1,146 @@
+---
+title: Alert
+description: Inline status banners — info, warning, danger and success in soft tones.
+category: Components
+---
+
+A surface that calls out a condition without blocking the page — inline
+status messages for validation results, plan limits and system notices.
+
+<ComponentPreview label="Alert variants" code={`"use client";
+
+import { Alert } from "@elloraui/ui";
+import { Info, TriangleAlert } from "lucide-react";
+
+export function AlertVariants() {
+  return (
+    <div className="grid w-full max-w-md gap-3">
+      <Alert variant="info" title="We added dark mode">
+        It follows your system preference until you override it in settings.
+      </Alert>
+      <Alert variant="warning" title="Plan limits" icon={<TriangleAlert className="text-foreground" />}>
+        You are at 90% of your monthly API quota. It resets on the 1st.
+      </Alert>
+      <Alert variant="danger" title="Deploy failed">
+        The build failed on the static export step. Check the logs to retry.
+      </Alert>
+      <Alert
+        variant="default"
+        icon={<Info className="text-faint" />}
+      >
+        ElloraUI is free while in beta. No card required.
+      </Alert>
+    </div>
+  );
+}`} filename="alert-demo.tsx">
+
+{/* prettier-ignore */}
+<demos.FeedbackDisplay.AlertVariants />
+
+</ComponentPreview>
+
+## Installation
+
+<Install slug="alert" />
+
+
+## Usage
+
+Import the component from `@elloraui/ui` and compose it with your own content:
+
+```tsx
+import { Alert } from "@elloraui/ui";
+
+export function BillingAlert() {
+  return (
+    <Alert variant="warning" title="Plan limit reached">
+      Upgrade before the next billing cycle to keep publishing.
+    </Alert>
+  );
+}
+```
+
+
+## Examples
+
+Each example pairs a live preview with copyable source.
+
+## Variants
+
+| Variant    | Usage                                     |
+| ---------- | ----------------------------------------- |
+| `default`  | Neutral announcements and tips.           |
+| `info`     | Contextual updates and documentation.     |
+| `warning`  | Something needs attention soon.           |
+| `danger`   | An error occurred — announced assertively.|
+| `success`  | Confirmation that a task finished.        |
+
+```tsx
+import { Alert } from "@elloraui/ui";
+
+export function Warning() {
+  return <Alert variant="warning" title="Plan limits">You are at 90% of your monthly quota.</Alert>;
+}
+```
+
+## Icons
+
+Arrows and status glyphs go in the `icon` slot. Passing a lucide icon keeps
+it aligned with the first text line:
+
+```tsx
+import { Alert } from "@elloraui/ui";
+import { TriangleAlert } from "lucide-react";
+
+export function Danger() {
+  return (
+    <Alert variant="danger" title="Deploy failed" icon={<TriangleAlert />}>
+      The build failed on the static export step.
+    </Alert>
+  );
+}
+```
+
+## Sizes
+
+`sm` is for dense, inline context; `md` (default) is a full banner.
+
+## Accessibility
+
+- `danger` renders with `role="alert"` and `aria-live="assertive"` so
+  screen readers interrupt with the error; other variants keep `role="status"`.
+- The `title` stays a heading; the body is plain text.
+- Color is never the only cue — include the icon and a `title`.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: "variant",
+      type: '"default" | "info" | "warning" | "danger" | "success"',
+      default: "default",
+      description: "Tone of the alert.",
+    },
+    {
+      name: "size",
+      type: '"sm" | "md"',
+      default: "md",
+      description: "Spacing and radius scale.",
+    },
+    {
+      name: "title",
+      type: "ReactNode",
+      description: "Short emphasis line above the message.",
+    },
+    {
+      name: "icon",
+      type: "ReactNode",
+      description: "Icon in the leading slot.",
+    },
+  ]}
+/>
+
+## Credits
+
+Built and maintained by the ElloraUI team. API conventions follow the accessible patterns established by Radix UI and shadcn/ui.

@@ -1,0 +1,241 @@
+---
+title: Toast
+description: Transient notifications with explicit open state, stacking and auto-dismiss.
+category: Components
+---
+
+Toasts surface the outcome of an action — saved, failed, synced — without
+leaving the page. `Toast` is the message; `ToastViewport` is the fixed region
+that stacks them.
+
+<ComponentPreview label="Toast example" code={`"use client";
+
+import * as React from "react";
+import { Button, Toast } from "@elloraui/ui";
+
+export function ToastDemo() {
+  const [variant, setVariant] = React.useState<
+    "info" | "success" | "warning" | "error"
+  >("success");
+  const [open, setOpen] = React.useState(true);
+
+  const messages = {
+    info: {
+      title: "Sync in progress",
+      description: "Three files are uploading in the background.",
+    },
+    success: {
+      title: "Settings saved",
+      description: "Your changes are live across the team.",
+    },
+    warning: {
+      title: "Approaching the plan limit",
+      description: "You have used 90% of this month's quota.",
+    },
+    error: {
+      title: "Deploy failed",
+      description: "The build failed on the static export step.",
+    },
+  } as const;
+
+  return (
+    <div className="w-full max-w-sm space-y-3">
+      <div className="flex flex-wrap justify-center gap-2">
+        {(["info", "success", "warning", "error"] as const).map((value) => (
+          <Button
+            key={value}
+            size="sm"
+            variant={variant === value ? "soft" : "outline"}
+            onClick={() => {
+              setVariant(value);
+              setOpen(true);
+            }}
+          >
+            {value}
+          </Button>
+        ))}
+      </div>
+
+      <Toast
+        open={open}
+        onOpenChange={setOpen}
+        variant={variant}
+        title={messages[variant].title}
+        description={messages[variant].description}
+      />
+    </div>
+  );
+}`} filename="toast-demo.tsx">
+
+<demos.FeedbackDisplay.ToastDemo />
+
+</ComponentPreview>
+
+## Installation
+
+<Install slug="toast" />
+
+## Usage
+
+`Toast` is controlled by `open` and `onOpenChange`. It stays mounted until
+you close it, so the timing is yours.
+
+```tsx
+"use client";
+
+import * as React from "react";
+import { Button, Toast, ToastViewport } from "@elloraui/ui";
+
+export function SaveNotification() {
+  const [open, setOpen] = React.useState(false);
+
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>Save changes</Button>
+
+      <ToastViewport>
+        <Toast
+          open={open}
+          onOpenChange={setOpen}
+          variant="success"
+          title="Settings saved"
+          description="Your changes are live across the team."
+        />
+      </ToastViewport>
+    </>
+  );
+}
+```
+
+
+## Examples
+
+Each example pairs a live preview with copyable source.
+
+## Variants
+
+| Variant   | Use                                            |
+| --------- | ---------------------------------------------- |
+| `info`    | Neutral progress or context.                   |
+| `success` | A completed action.                            |
+| `warning` | Something needs attention but is not fatal.    |
+| `error`   | A failed action; announced assertively.        |
+
+`error` toasts render with `role="alert"` and `aria-live="assertive"`. Every
+other variant uses `role="status"` and polite announcements.
+
+## Auto-dismiss
+
+Pass `duration` in milliseconds when a toast should close itself. `0` is the
+default and keeps the toast open.
+
+```tsx
+<Toast
+  open={open}
+  onOpenChange={setOpen}
+  duration={4000}
+  title="Copied to clipboard"
+/>
+```
+
+Pausing on hover is not built in. For messages that must not disappear while
+someone reads them, leave `duration` at `0` and provide the close button.
+
+## Stacking
+
+Render one `Toast` per notification inside a single `ToastViewport`. The
+viewport handles fixed placement and reverse stacking on small screens.
+
+```tsx
+<ToastViewport>
+  {toasts.map((toast) => (
+    <Toast
+      key={toast.id}
+      open
+      title={toast.title}
+      onOpenChange={() => dismiss(toast.id)}
+    />
+  ))}
+</ToastViewport>
+```
+
+<Callout type="tip">
+
+Never stack more than three toasts. If you are about to exceed that, batch the
+message instead.
+
+</Callout>
+
+## Accessibility
+
+- `role="status"` (or `role="alert"` for errors) announces the content.
+- The dismiss button has an accessible label and a visible focus ring.
+- The viewport is a labelled `region`; it does not steal focus.
+- Icons are decorative and hidden from assistive tech; the title carries the
+  meaning.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: "open",
+      type: "boolean",
+      description: "Controlled visibility.",
+    },
+    {
+      name: "defaultOpen",
+      type: "boolean",
+      default: "false",
+      description: "Initial visibility when uncontrolled.",
+    },
+    {
+      name: "onOpenChange",
+      type: "(open: boolean) => void",
+      description: "Called when the toast opens or is dismissed.",
+    },
+    {
+      name: "title",
+      type: "ReactNode",
+      required: true,
+      description: "Short headline.",
+    },
+    {
+      name: "description",
+      type: "ReactNode",
+      description: "Optional supporting detail.",
+    },
+    {
+      name: "variant",
+      type: '"info" | "success" | "warning" | "error"',
+      default: "info",
+      description: "Icon, border and announcement behavior.",
+    },
+    {
+      name: "size",
+      type: '"sm" | "md"',
+      default: "md",
+      description: "Padding scale.",
+    },
+    {
+      name: "duration",
+      type: "number",
+      default: "0",
+      description: "Auto-dismiss delay in milliseconds; 0 keeps it open.",
+    },
+    {
+      name: "action",
+      type: "ReactNode",
+      description: "Optional action rendered below the message.",
+    },
+    {
+      name: "icon",
+      type: "ReactNode",
+      description: "Replace the default variant icon.",
+    },
+  ]}
+/>
+
+## Credits
+
+Built and maintained by the ElloraUI team. API conventions follow the accessible patterns established by Radix UI and shadcn/ui.

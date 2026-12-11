@@ -1,0 +1,164 @@
+---
+title: Sheet
+description: A side panel that slides in from the left or right edge.
+category: Components
+---
+
+A panel that slides in from the left or right edge — settings drawers,
+contextual editors, and chat surfacing side rails. It keeps the full modal
+machinery while reading as a view, not a popup.
+
+<ComponentPreview label="Side sheet" code={`"use client";
+
+import * as React from "react";
+import { DialogBody, Sheet, SheetContent, Button } from "@elloraui/ui";
+import { Settings2 } from "lucide-react";
+
+export function SheetBasic() {
+  const [side, setSide] = React.useState<"left" | "right">("right");
+  return (
+    <div className="flex flex-col items-center gap-4">
+      <div className="flex items-center gap-3">
+        <Button
+          variant={side === "left" ? "primary" : "outline"}
+          onClick={() => setSide("left")}
+        >
+          Left
+        </Button>
+        <Button
+          variant={side === "right" ? "primary" : "outline"}
+          onClick={() => setSide("right")}
+        >
+          Right
+        </Button>
+      </div>
+      <Sheet>
+        <SheetContent side={side} className="gap-0 p-0">
+          <div className="flex items-center justify-between border-b border-line px-6 py-4">
+            <div className="flex items-center gap-2 text-sm font-medium text-foreground">
+              <Settings2 className="size-4" /> Settings
+            </div>
+          </div>
+          <DialogBody className="space-y-4 p-6">
+            <div>
+              <p className="text-sm font-medium text-foreground">Theme</p>
+              <p className="mt-1 text-sm text-muted">
+                Choose how the app looks in this browser.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-3">
+              <Button variant="outline" size="sm">
+                Light
+              </Button>
+              <Button variant="outline" size="sm">
+                Dark
+              </Button>
+              <Button variant="soft" size="sm">
+                System
+              </Button>
+            </div>
+            <div>
+              <p className="text-sm font-medium text-foreground">Notifications</p>
+              <p className="mt-1 text-sm text-muted">
+                Digests, mentions and security alerts.
+              </p>
+            </div>
+          </DialogBody>
+        </SheetContent>
+      </Sheet>
+    </div>
+  );
+}`} filename="sheet-demo.tsx">
+
+{/* prettier-ignore */}
+<demos.Overlays.SheetBasic />
+
+</ComponentPreview>
+
+## Installation
+
+<Install slug="sheet" />
+
+## Usage
+
+`Sheet` is `Dialog` with `variant="sheet"` and defaults to the right edge.
+Pass `side` to switch:
+
+```tsx
+import { Sheet, SheetBody, SheetContent, SheetHeader, SheetTitle } from "@elloraui/ui";
+
+<Sheet>
+  <SheetContent side="left">
+    <SheetHeader>
+      <SheetTitle>Navigation</SheetTitle>
+    </SheetHeader>
+    <SheetBody>
+      <nav className="grid gap-1 text-sm">
+        <a href="/components">Components</a>
+        <a href="/docs">Documentation</a>
+      </nav>
+    </SheetBody>
+  </SheetContent>
+</Sheet>
+```
+
+The panel is full-height (`h-full`), capped at `max-w-md`, and animates in
+from its edge: `animate-slide-in-left` for the left, `animate-slide-in-right`
+for the right. Content overflows into its own scroll area.
+
+
+## Examples
+
+Each example pairs a live preview with copyable source.
+
+## Composition
+
+The header aliases (`SheetHeader`, `SheetTitle`, `SheetDescription`,
+`SheetBody`, `SheetClose`) mirror the dialog ones, so a settings panel can
+share a single layout component between desktop (dialog) and mobile (sheet)
+with nothing but the suffix swapped.
+
+## Accessibility
+
+Modal semantics, trapped focus, scroll lock, Escape and backdrop dismissal
+all inherited from [Dialog](/docs/components/dialog). The full-height panel
+never scrolls the page underneath.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: "side",
+      type: '"left" | "right"',
+      default: "right",
+      description: "Set on `SheetContent`; edge the sheet slides from.",
+    },
+    {
+      name: "open",
+      type: "boolean",
+      description: "Controlled open state.",
+    },
+    {
+      name: "onOpenChange",
+      type: "(open: boolean) => void",
+      description: "Called when the sheet opens or closes.",
+    },
+    {
+      name: "defaultOpen",
+      type: "boolean",
+      default: "false",
+      description: "Initial open state when uncontrolled.",
+    },
+    {
+      name: "asChild",
+      type: "boolean",
+      default: "false",
+      description: "On `SheetTrigger`; merge onto your own element.",
+    },
+  ]}
+/>
+
+## Credits
+
+Built and maintained by the ElloraUI team. API conventions follow the accessible patterns established by Radix UI and shadcn/ui.

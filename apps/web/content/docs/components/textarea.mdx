@@ -1,0 +1,141 @@
+---
+title: Textarea
+description: Multi-line text input with a consistent hit-area scale.
+category: Components
+---
+
+A multi-line variant of the field system — same scale, borders and focus
+ring, built on the native `<textarea>`. Starts at four rows and can be
+resized vertically.
+
+<ComponentPreview label="Textarea" code={`"use client";
+
+import * as React from "react";
+import { Label, Textarea } from "@elloraui/ui";
+
+function Field(props: React.HTMLAttributes<HTMLDivElement>) {
+  return (
+    <div className="grid w-full max-w-sm gap-3" {...props} />
+  );
+}
+
+export function TextareaBasic() {
+  return (
+    <Field>
+      <Label htmlFor="textarea-bio">Bio</Label>
+      <Textarea
+        id="textarea-bio"
+        placeholder="Tell people what you build…"
+      />
+      <p className="text-xs text-faint">You can write up to 160 characters.</p>
+    </Field>
+  );
+}`} filename="textarea-demo.tsx">
+
+{/* prettier-ignore */}
+<demos.Forms.TextareaBasic />
+
+</ComponentPreview>
+
+## Installation
+
+<Install slug="textarea" />
+
+
+## Usage
+
+Import the component from `@elloraui/ui` and compose it with your own content:
+
+```tsx
+import { Textarea } from "@elloraui/ui";
+
+export function NoteField() {
+  return <Textarea placeholder="Add a note…" aria-label="Note" />;
+}
+```
+
+
+## Examples
+
+Each example pairs a live preview with copyable source.
+
+## Sizes
+
+Share the field scale with `Input` — `sm`, `md` (default), `lg`:
+
+<ComponentPreview label="Textarea sizes" code={`import { Textarea } from "@elloraui/ui";
+
+export function TextareaSizes() {
+  return (
+    <div className="grid w-full max-w-sm gap-3">
+      <Textarea
+        size="sm"
+        minRows={3}
+        placeholder="Small"
+        aria-label="Small textarea"
+      />
+      <Textarea
+        size="lg"
+        minRows={5}
+        placeholder="Large"
+        aria-label="Large textarea"
+      />
+    </div>
+  );
+}`} filename="textarea-textarea-sizes.tsx">
+
+<demos.Forms.TextareaSizes />
+
+</ComponentPreview>
+
+```tsx
+import { Textarea } from "@elloraui/ui";
+
+export function Notes() {
+  return <Textarea placeholder="Add a note…" rows={5} />;
+}
+```
+
+## Rows and growth
+
+`minRows` (default 4) sets the initial height. `resize-y` lets users adjust
+it further. Pass `rows` explicitly to override the initial row count.
+
+## Accessibility
+
+- Same `invalid` + `aria-invalid` contract as `Input`.
+- Group the field with a visible `Label` or an `aria-label`.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: "size",
+      type: '"sm" | "md" | "lg"',
+      default: "md",
+      description: "Padding and type scale of the field.",
+    },
+    {
+      name: "invalid",
+      type: "boolean",
+      default: "false",
+      description: "Applies the danger border and infers `aria-invalid`.",
+    },
+    {
+      name: "minRows",
+      type: "number",
+      default: "4",
+      description: "Initial height in rows when `rows` is not provided.",
+    },
+    {
+      name: "rows",
+      type: "number",
+      description: "Explicit initial height in rows; overrides `minRows`.",
+    },
+  ]}
+/>
+
+## Credits
+
+Built and maintained by the ElloraUI team. API conventions follow the accessible patterns established by Radix UI and shadcn/ui.

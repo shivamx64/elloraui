@@ -1,0 +1,281 @@
+// -----------------------------------------------------------------------------
+// ElloraUI content generator
+//
+// Reads the MDX sources in `content/docs` and emits:
+//   1. Sanitized MDX files (frontmatter stripped) into `content.generated/`
+//   2. A typed module manifest (`content.generated/source.ts`)
+//
+// This is the seed of the in-house docs engine. Every page, slug, URL and
+// neighbor is derived from the generated manifest — no framework dependency.
+// -----------------------------------------------------------------------------
+import {
+  mkdirSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  writeFileSync,
+  existsSync,
+} from "node:fs";
+import { dirname, join, relative } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const appDir = dirname(dirname(fileURLToPath(import.meta.url)));
+const contentDir = join(appDir, "content", "docs");
+const outputDir = join(appDir, "content.generated");
+
+const extRe = /\.mdx$/;
+
+function collectFiles(dir) {
+  const files = [];
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    if (entry.name.startsWith(".")) continue;
+    const full = join(dir, entry.name);
+    if (entry.isDirectory()) {
+      files.push(...collectFiles(full));
+    } else if (extRe.test(entry.name)) {
+      files.push(full);
+    }
+  }
+  return files;
+}
+
+function titleCase(value) {
+  return value
+    .split("-")
+    .map((word) => (word ? word[0].toUpperCase() + word.slice(1) : word))
+    .join(" ");
+}
+
+function parseFrontmatter(source) {
+  const match = source.match(/^---\s*\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/);
+  if (!match) {
+    return { data: {}, content: source };
+  }
+
+  const data = {};
+  for (const line of match[1].split(/\r?\n/)) {
+    const colon = line.indexOf(":");
+    if (colon <= 0) continue;
+    const key = line.slice(0, colon).trim();
+    if (!key) continue;
+    let value = line.slice(colon + 1).trim();
+    if (
+      (value.startsWith('"') && value.endsWith('"')) ||
+      (value.startsWith("'") && value.endsWith("'"))
+    ) {
+      value = value.slice(1, -1);
+    }
+    data[key] = value;
+  }
+
+  return { data, content: source.slice(match[0].length) };
+}
+
+// Deterministic top-level ordering: the docs sections in the order we want them
+// displayed, with pages within each section sorted alphabetically.
+const sectionOrder = ["getting-started", "components", "guides", "templates"];
+
+function sortKey(relPath) {
+  const segments = relPath.split("/");
+  const sectionIndex = sectionOrder.indexOf(segments[0]);
+  return [
+    sectionIndex === -1 ? Number.MAX_SAFE_INTEGER : sectionIndex,
+    segments[0],
+    segments.slice(1).join("/"),
+  ];
+}
+
+function cleanIdentifier(relPath) {
+  return relPath.replace(/[^a-zA-Z0-9]+/g, "_").replace(/^_+|_+$/g, "");
+}
+
+// -----------------------------------------------------------------------------
+// Markdown pipe tables -> JSX
+//
+// Turbopack cannot serialize remark plugin options, so remark-gfm is not an
+// option in next.config.mjs. The docs only need GFM tables, so convert them
+// here, before MDX compiles the page. The generated <table>/<thead>/<th>/<td>
+// elements are mapped to styled components in `lib/mdx.ts`.
+// -----------------------------------------------------------------------------
+
+function escapeCellText(value) {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/\{/g, "&#123;")
+    .replace(/\}/g, "&#125;");
+}
+
+function renderInline(value) {
+  return value
+    .split(/(`[^`]+`)/g)
+    .map((part) => {
+      if (part.startsWith("`") && part.endsWith("`") && part.length > 2) {
+        return `<code>${escapeCellText(part.slice(1, -1))}</code>`;
+      }
+
+      return escapeCellText(part).replace(
+        /\*\*([^*]+)\*\*/g,
+        "<strong>$1</strong>"
+      );
+    })
+    .join("");
+}
+
+function splitTableRow(line) {
+  return line
+    .trim()
+    .replace(/^\|/, "")
+    .replace(/\|$/, "")
+    .split("|")
+    .map((cell) => cell.trim());
+}
+
+function isSeparatorRow(line) {
+  if (!line || !line.includes("|")) return false;
+
+  const cells = splitTableRow(line);
+  return cells.length > 0 && cells.every((cell) => /^:?-{3,}:?$/.test(cell));
+}
+
+function convertTables(source) {
+  const lines = source.split(/\r?\n/);
+  const output = [];
+
+  for (let index = 0; index < lines.length; index += 1) {
+    const line = lines[index];
+    const next = lines[index + 1];
+
+    if (
+      !/^\s*\|/.test(line) ||
+      !next ||
+      !isSeparatorRow(next.trim())
+    ) {
+      output.push(line);
+      continue;
+    }
+
+    const header = splitTableRow(line);
+    const rows = [];
+    let cursor = index + 2;
+
+    while (cursor < lines.length && /^\s*\|/.test(lines[cursor])) {
+      rows.push(splitTableRow(lines[cursor]));
+      cursor += 1;
+    }
+
+    const cell = (tag, value) =>
+      `        <${tag}>${renderInline(value ?? "")}</${tag}>`;
+
+    output.push(
+      "<DocsTable>",
+      "  <DocsThead>",
+      "    <tr>",
+      ...header.map((value) => cell("DocsTh", value)),
+      "    </tr>",
+      "  </DocsThead>",
+      "  <tbody>",
+      ...rows.flatMap((row) => [
+        "    <tr>",
+        ...header.map((_, column) => cell("DocsTd", row[column] ?? "")),
+        "    </tr>",
+      ]),
+      "  </tbody>",
+      "</DocsTable>"
+    );
+
+    index = cursor - 1;
+  }
+
+  return output.join("\n");
+}
+
+// Clean previous output so removed source files never linger in the bundle.
+if (existsSync(outputDir)) {
+  rmSync(outputDir, { recursive: true, force: true });
+}
+
+const pages = collectFiles(contentDir).map((filePath) => {
+  const relPath = relative(contentDir, filePath).replace(/\.mdx$/, "");
+  const { data, content } = parseFrontmatter(readFileSync(filePath, "utf8"));
+  const fallbackTitle = titleCase(relPath.split("/").pop() || "Documentation");
+
+  return {
+    relPath,
+    slug: relPath.split("/"),
+    url: `/docs/${relPath}`,
+    data: {
+      title: data.title ? String(data.title) : fallbackTitle,
+      description: data.description ? String(data.description) : "",
+      category: data.category ? String(data.category) : "",
+    },
+    content: convertTables(content),
+  };
+});
+
+pages.sort((a, b) => {
+  const ka = sortKey(a.relPath);
+  const kb = sortKey(b.relPath);
+  for (let i = 0; i < ka.length; i++) {
+    const diff = ka[i] < kb[i] ? -1 : ka[i] > kb[i] ? 1 : 0;
+    if (diff !== 0) return diff;
+  }
+  return 0;
+});
+
+// Copy sanitized MDX so the loader never has to handle YAML frontmatter.
+for (const page of pages) {
+  const dest = join(outputDir, "content", `${page.relPath}.mdx`);
+  mkdirSync(dirname(dest), { recursive: true });
+  writeFileSync(dest, page.content);
+}
+
+const importLines = pages.map((page) => {
+  const variable = `page_${cleanIdentifier(page.relPath)}`;
+  return `import * as ${variable} from "@/content.generated/content/${page.relPath}.mdx";`;
+});
+
+const pageEntries = pages.map((page) => {
+  const variable = `page_${cleanIdentifier(page.relPath)}`;
+  return `  {
+    slug: ${JSON.stringify(page.slug)},
+    url: ${JSON.stringify(page.url)},
+    data: ${JSON.stringify(page.data)},
+    body: ${variable}.default,
+  },`;
+});
+
+const manifest = `// -----------------------------------------------------------------------------
+// THIS FILE IS GENERATED by \`scripts/generate-content.mjs\`.
+// Do not edit by hand. Sources live in \`content/docs/**/*.mdx\`.
+// -----------------------------------------------------------------------------
+
+import type { MDXContent } from "mdx/types";
+
+${importLines.join("\n")}
+
+export interface DocData {
+  title: string;
+  description: string;
+  category: string;
+}
+
+export interface DocPage {
+  slug: string[];
+  url: string;
+  data: DocData;
+  body: MDXContent;
+}
+
+export const pages: DocPage[] = [
+${pageEntries.join("\n")}
+];
+`;
+
+mkdirSync(outputDir, { recursive: true });
+writeFileSync(join(outputDir, "source.ts"), manifest);
+
+console.log(
+  `[generate-content] Wrote ${pages.length} pages → ${relative(appDir, outputDir)}`
+);

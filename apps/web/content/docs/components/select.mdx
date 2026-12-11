@@ -1,0 +1,152 @@
+---
+title: Select
+description: A styled native select — keyboard-friendly in every context.
+category: Components
+---
+
+A styled native `<select>`, so keyboard support, form submission and mobile
+pickers behave exactly like the platform expects — no custom dropdown to test.
+
+<ComponentPreview label="Select" code={`"use client";
+
+import * as React from "react";
+import { Label, Select } from "@elloraui/ui";
+
+function Field(props: React.HTMLAttributes<HTMLDivElement>) {
+  return (
+    <div className="grid w-full max-w-sm gap-3" {...props} />
+  );
+}
+
+export function SelectBasic() {
+  return (
+    <Field>
+      <Label htmlFor="select-plan">Plan</Label>
+      <Select id="select-plan" defaultValue="pro">
+        <option value="free">Free — for side projects</option>
+        <option value="pro">Pro — for teams</option>
+        <option value="enterprise">Enterprise — for orgs</option>
+      </Select>
+    </Field>
+  );
+}`} filename="select-demo.tsx">
+
+{/* prettier-ignore */}
+<demos.Forms.SelectBasic />
+
+</ComponentPreview>
+
+## Installation
+
+<Install slug="select" />
+
+
+## Usage
+
+Import the component from `@elloraui/ui` and compose it with your own content:
+
+```tsx
+import { Label, Select } from "@elloraui/ui";
+
+export function TeamPicker() {
+  return (
+    <div className="grid gap-2">
+      <Label htmlFor="team">Team</Label>
+      <Select id="team" defaultValue="design">
+        <option value="design">Design</option>
+        <option value="engineering">Engineering</option>
+      </Select>
+    </div>
+  );
+}
+```
+
+
+## Examples
+
+Each example pairs a live preview with copyable source.
+
+## Sizes
+
+Shares the field scale with `Input` — `sm`, `md` (default), `lg`.
+
+<ComponentPreview label="Select sizes" code={`import { Select } from "@elloraui/ui";
+
+export function SelectSizes() {
+  return (
+    <div className="grid w-full max-w-sm gap-3">
+      <Select size="sm" defaultValue="sm" aria-label="Small select">
+        <option value="sm">Small</option>
+        <option value="sm-2">Small two</option>
+      </Select>
+      <Select defaultValue="md" aria-label="Medium select">
+        <option value="md">Medium</option>
+        <option value="md-2">Medium two</option>
+      </Select>
+      <Select size="lg" defaultValue="lg" aria-label="Large select">
+        <option value="lg">Large</option>
+        <option value="lg-2">Large two</option>
+      </Select>
+    </div>
+  );
+}`} filename="select-select-sizes.tsx">
+
+<demos.Forms.SelectSizes />
+
+</ComponentPreview>
+
+```tsx
+import { Label, Select } from "@elloraui/ui";
+
+export function Plan() {
+  return (
+    <div className="space-y-2">
+      <Label htmlFor="plan">Plan</Label>
+      <Select id="plan" defaultValue="pro">
+        <option value="free">Free — for side projects</option>
+        <option value="pro">Pro — for teams</option>
+      </Select>
+    </div>
+  );
+}
+```
+
+## Validation
+
+Pass `invalid` to flip to the danger border (infers `aria-invalid`), same as
+`Input`.
+
+## Accessibility
+
+- The chevron is decorative (`pointer-events-none`), so clicking the field
+  opens the native picker wherever you press.
+- Options are read by screen readers with their native semantics.
+- Label it with a visible `Label` or `aria-label`.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: "size",
+      type: '"sm" | "md" | "lg"',
+      default: "md",
+      description: "Height and padding scale of the field.",
+    },
+    {
+      name: "invalid",
+      type: "boolean",
+      default: "false",
+      description: "Applies the danger border and infers `aria-invalid`.",
+    },
+    {
+      name: "aria-label",
+      type: "string",
+      description: "Accessible name, required when no visible label.",
+    },
+  ]}
+/>
+
+## Credits
+
+Built and maintained by the ElloraUI team. API conventions follow the accessible patterns established by Radix UI and shadcn/ui.

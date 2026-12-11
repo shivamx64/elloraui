@@ -1,0 +1,97 @@
+---
+title: CLI
+description: Add, list and remove copy-and-own components with the ElloraUI CLI.
+category: Getting Started
+---
+
+The CLI copies component source into your project. It is published as
+`@elloraui/cli`; the executable is `ellora`.
+
+## Run it
+
+```bash
+pnpm dlx @elloraui/cli add button
+```
+
+Or install it once:
+
+```bash
+pnpm add -D @elloraui/cli
+pnpm exec ellora add button
+```
+
+## Commands
+
+| Command                       | What it does                                      |
+| ----------------------------- | ------------------------------------------------- |
+| `ellora add <name...>`        | Copy one or more components into your project.    |
+| `ellora add --all`            | Copy every component in the registry.             |
+| `ellora list`                 | Show available and installed components.          |
+| `ellora remove <name...>`     | Remove files that you have not edited.            |
+| `ellora --help`               | Print usage.                                      |
+| `ellora --version`            | Print the CLI version.                            |
+
+## Flags
+
+| Flag                 | Effect                                                        |
+| -------------------- | ------------------------------------------------------------- |
+| `--overwrite`        | Replace existing component files.                             |
+| `--force`            | Remove files even when they were edited.                      |
+| `--cwd <dir>`        | Run against another project directory.                        |
+| `--dir <path>`       | Write components somewhere other than `components/ui`.        |
+| `--registry <path>`  | Use a local registry directory or a remote registry URL.      |
+| `--no-install`       | Write files but do not install missing npm dependencies.      |
+| `--yes`, `-y`        | Skip prompts (currently informational).                       |
+
+## What `add` does
+
+1. Finds the nearest `package.json` from the current directory.
+2. Resolves the component and every local file it imports from the bundled
+   registry.
+3. Writes component files to `components/ui` and shared helpers to
+   `components/ui/ellora`.
+4. Writes the token stylesheet to `components/ui/ellora/styles` if it is not
+   already present.
+5. Installs missing npm dependencies with your detected package manager.
+6. Records installed files and their hashes in `.ellora/manifest.json`.
+
+```bash
+$ pnpm dlx @elloraui/cli add button
+
+  ElloraUI
+  1 component installed
+
+  ✓ button
+
+  Add the tokens to your global stylesheet once:
+
+  @import "../components/ui/ellora/styles/index.css";
+```
+
+## Registry resolution
+
+The registry is bundled with the CLI, so `add` works offline. Pass
+`--registry` to point at a different registry:
+
+```bash
+pnpm dlx @elloraui/cli add button --registry ./public/r
+pnpm dlx @elloraui/cli add button --registry https://example.com/r
+```
+
+A registry is a directory containing `registry.json` and one JSON file per
+component. The website publishes the same payload under `/r`.
+
+## Installed manifest
+
+`add` writes `.ellora/manifest.json` with the files and SHA-256 hashes it
+installed. `remove` uses it to avoid deleting code you changed.
+
+- `remove` deletes unmodified files.
+- Edited files are kept unless you pass `--force`.
+- Files shared with another installed component are never deleted.
+
+## Source ownership
+
+Copied files are ordinary source. The CLI does not run a daemon, inject a
+provider or claim ownership after installation. If you edit a component, the
+CLI will leave it alone unless you explicitly pass `--overwrite`.

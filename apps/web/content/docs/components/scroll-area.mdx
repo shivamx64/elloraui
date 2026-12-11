@@ -1,0 +1,141 @@
+---
+title: Scroll Area
+description: A scroll area with slim, design-matched scrollbars.
+category: Components
+---
+
+A scrollable region whose slim scrollbars match the design system instead of
+the browser chrome. Scrollbars are styled with `scrollbar-width` and
+`::-webkit-scrollbar`, so they stay unobtrusive, hide until hovered, and
+respect the standard reduced-motion preferences.
+
+<ComponentPreview label="Vertical" code={`"use client";
+
+import { ScrollArea } from "@elloraui/ui";
+
+export function ScrollAreaBasic() {
+  return (
+    <ScrollArea className="h-48 w-full max-w-md rounded-xl border border-line bg-surface">
+      <div className="space-y-2 p-4 text-sm leading-6 text-muted">
+        {Array.from({ length: 14 }, (_, index) => (
+          <p key={index}>
+            Line {index + 1} — the native scrollbar is replaced with a slim
+            style-matched thumb that only appears when the content overflows.
+          </p>
+        ))}
+      </div>
+    </ScrollArea>
+  );
+}`} filename="scroll-area-demo.tsx">
+
+{/* prettier-ignore */}
+<demos.Layout.ScrollAreaBasic />
+
+</ComponentPreview>
+
+## Installation
+
+<Install slug="scroll-area" />
+
+## Usage
+
+```tsx
+import { ScrollArea } from "@elloraui/ui";
+
+<ScrollArea className="h-48 w-64">
+  <div className="space-y-3 p-4">
+    <p className="text-sm font-medium">Activity</p>
+    <p className="text-sm text-muted">Ada published the new components page.</p>
+    <p className="text-sm text-muted">Grace updated the CLI registry.</p>
+    <p className="text-sm text-muted">Linus merged 3 pull requests.</p>
+    <p className="text-sm text-muted">Margaret tagged version 1.4.0.</p>
+  </div>
+</ScrollArea>
+```
+
+Give the area a bounded height (or let it grow from a flex/grid parent) and
+overflow does the rest. `orientation` picks which axis scrolls:
+`vertical` (default), `horizontal`, or `both`.
+
+<ComponentPreview label="Horizontal" code={`import { ScrollArea } from "@elloraui/ui";
+
+export function HorizontalScroller() {
+  return (
+    <ScrollArea orientation="horizontal" className="w-full max-w-md">
+      <div className="flex w-[720px] gap-3 p-1">
+        {Array.from({ length: 10 }, (_, index) => (
+          <div
+            key={index}
+            className="flex h-24 w-40 shrink-0 items-center justify-center rounded-lg border border-line bg-surface text-sm text-muted"
+          >
+            Card {index + 1}
+          </div>
+        ))}
+      </div>
+    </ScrollArea>
+  );
+}`} filename="scroll-area-horizontal.tsx">
+
+{/* prettier-ignore */}
+<demos.Layout.ScrollAreaHorizontal />
+
+</ComponentPreview>
+
+
+## Examples
+
+Each example pairs a live preview with copyable source.
+
+## Why native scrolling
+
+The component never re-implements scrolling — it keeps native wheel, track,
+keyboard, space and touch behavior, and only tames the scrollbar's look. That
+keeps every assistive-technology guarantee for free.
+
+## Custom thumb
+
+For a fully custom rail, import `ScrollBar`. It renders a styled,
+`aria-hidden` gutter with a rounded thumb that matches the tokens:
+
+```tsx
+import { ScrollArea, ScrollBar } from "@elloraui/ui";
+
+<ScrollArea orientation="horizontal">
+  <ScrollBar orientation="horizontal" />
+  <div className="flex gap-4 p-4">
+    {["Aurora", "Meridian", "Halcyon", "Nova"].map((name) => (
+      <div key={name} className="w-40 rounded-lg border p-4">
+        {name}
+      </div>
+    ))}
+  </div>
+</ScrollArea>
+```
+
+## Accessibility
+
+- Native scrolling keeps wheel, keyboard and touch behavior intact.
+- The scrollbar is `aria-hidden`; it is a progressive enhancement, never the
+  only way to navigate.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: "orientation",
+      type: '"vertical" | "horizontal" | "both"',
+      default: '"vertical"',
+      description: "Which axis the content scrolls on.",
+    },
+    {
+      name: "className",
+      type: "string",
+      description: "Restricts height / width / overflow behavior.",
+    },
+  ]}
+/>
+
+## Credits
+
+Built and maintained by the ElloraUI team. API conventions follow the accessible patterns established by Radix UI and shadcn/ui.

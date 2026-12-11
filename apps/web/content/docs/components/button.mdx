@@ -1,0 +1,276 @@
+---
+title: Button
+description: A flexible action primitive with variants, sizes and loading states.
+category: Components
+---
+
+The button is the most-used primitive in any interface — and the one that
+most benefits from getting the details right. Focus rings, motion on press,
+and a consistent scale make actions feel deliberate instead of incidental.
+
+<ComponentPreview label="Button variants" code={`"use client";
+
+import * as React from "react";
+import { Button } from "@elloraui/ui";
+
+function Row(props: React.HTMLAttributes<HTMLDivElement>) {
+  return (
+    <div className="flex flex-wrap items-center justify-center gap-3" {...props} />
+  );
+}
+
+export function ButtonVariants() {
+  return (
+    <Row>
+      <Button>Primary</Button>
+      <Button variant="secondary">Secondary</Button>
+      <Button variant="soft">Soft</Button>
+      <Button variant="outline">Outline</Button>
+      <Button variant="ghost">Ghost</Button>
+    </Row>
+  );
+}`} filename="button-demo.tsx">
+
+<demos.Button.ButtonVariants />
+
+</ComponentPreview>
+
+## Installation
+
+<Install slug="button" />
+
+
+## Usage
+
+Import the component from `@elloraui/ui` and compose it with your own content:
+
+```tsx
+import { Button } from "@elloraui/ui";
+
+export function SaveButton() {
+  return <Button>Save changes</Button>;
+}
+```
+
+
+## Examples
+
+Each example pairs a live preview with copyable source.
+
+## Variants
+
+Corresponds to the `variant` prop. `primary` is the single most-important
+action on a screen; `secondary`, `soft`, `outline` and `ghost` step down in
+emphasis from there.
+
+| Variant     | Usage                              |
+| ----------- | ---------------------------------- |
+| `primary`   | The single most-important action.  |
+| `secondary` | A strong alternative to primary.   |
+| `soft`      | Quiet, filled, still interactive.  |
+| `outline`   | Bordered action, lower emphasis.   |
+| `ghost`     | Inline within toolbars and menus.  |
+| `inverse`   | Inverted surface for dark panels.  |
+| `danger`    | Destructive, irreversible actions. |
+
+```tsx
+import { Button } from "@elloraui/ui";
+
+export function Variants() {
+  return (
+    <div className="flex gap-3">
+      <Button>Primary</Button>
+      <Button variant="secondary">Secondary</Button>
+      <Button variant="soft">Soft</Button>
+      <Button variant="outline">Outline</Button>
+      <Button variant="ghost">Ghost</Button>
+    </div>
+  );
+}
+```
+
+## Sizes
+
+The `size` prop scales the hit area while keeping type readable.
+
+<ComponentPreview label="Sizes" code={`import { Button } from "@elloraui/ui";
+
+export function ButtonSizes() {
+  return (
+    <div className="flex flex-wrap items-center gap-3">
+      <Button size="xs">Extra small</Button>
+      <Button size="sm">Small</Button>
+      <Button size="md">Medium</Button>
+      <Button size="lg">Large</Button>
+    </div>
+  );
+}`} filename="button-sizes.tsx">
+
+<demos.Button.ButtonSizes />
+
+</ComponentPreview>
+
+| Size | Height | Use                                   |
+| ---- | ------ | ------------------------------------- |
+| `xs` | 32px   | Dense toolbars, table actions.        |
+| `sm` | 36px   | Secondary actions, compact layouts.   |
+| `md` | 40px   | Default — most primary actions.       |
+| `lg` | 48px   | Hero / first-run CTAs.                |
+
+## With an icon
+
+Icons slot cleanly into any button. Drop in any icon and it inherits the
+button's color and spacing.
+
+<ComponentPreview label="With icon" code={`import { Button } from "@elloraui/ui";
+import { ArrowRight } from "lucide-react";
+import Link from "next/link";
+
+export function ButtonWithIcon() {
+  return (
+    <div className="flex flex-wrap items-center gap-3">
+      <Button>
+        Continue
+        <ArrowRight className="size-4" />
+      </Button>
+      <Button variant="ghost" asChild>
+        <Link href="/docs/components/button">
+          Read the docs
+          <ArrowRight className="size-4" />
+        </Link>
+      </Button>
+    </div>
+  );
+}`} filename="button-with-icon.tsx">
+
+  <demos.Button.ButtonWithIcon />
+
+</ComponentPreview>
+
+## Loading state
+
+Disable the button while work is pending and swap the label for a spinner so
+the interaction cannot be double-fired. Pass `loadingLabel` to announce
+something specific to screen readers (defaults to `"Loading"` — the "Saving…"
+text you see in the demo only shows outside the loading state).
+
+<ComponentPreview label="Loading" code={`import * as React from "react";
+import { Button } from "@elloraui/ui";
+
+export function SaveButton() {
+  const [loading, setLoading] = React.useState(false);
+
+  return (
+    <div className="flex flex-wrap items-center gap-3">
+      <Button
+        loading={loading}
+        onClick={() => {
+          setLoading(true);
+          window.setTimeout(() => setLoading(false), 1600);
+        }}
+      >
+        {loading ? "Saving…" : "Save changes"}
+      </Button>
+      <Button variant="outline" loading>
+        Loading…
+      </Button>
+    </div>
+  );
+}`} filename="button-loading.tsx">
+
+  <demos.Button.ButtonLoading />
+
+</ComponentPreview>
+
+```tsx
+import { Button } from "@elloraui/ui";
+
+export function SaveButton() {
+  return (
+    <Button loading={saving} loadingLabel="Saving changes" onClick={save}>
+      Save changes
+    </Button>
+  );
+}
+```
+
+## Disabled
+
+Outlines trigger the `disabled` attribute natively — no JS needed, and
+assistive tech reports the control as disabled.
+
+<ComponentPreview label="Disabled" code={`import { Button } from "@elloraui/ui";
+
+export function DisabledButtons() {
+  return (
+    <div className="flex flex-wrap items-center gap-3">
+      <Button disabled>Disabled</Button>
+      <Button variant="secondary" disabled>
+        Disabled
+      </Button>
+      <Button variant="ghost" disabled>
+        Disabled
+      </Button>
+    </div>
+  );
+}`} filename="button-disabled.tsx">
+
+<demos.Button.ButtonDisabled />
+
+</ComponentPreview>
+
+## Accessibility
+
+- Buttons are natively focusable and operable with the keyboard.
+- A visible focus ring is applied on `:focus-visible` only, targeting contrast
+  against both light and dark backgrounds.
+- Disabled buttons are removed from the tab order and report their disabled state to assistive tech.
+- While `loading`, the button stays focused and announces its `loadingLabel`.
+
+<Callout type="tip">
+
+Use the `primary` variant sparingly. When every button on a screen is primary,
+none of them feel primary.
+
+</Callout>
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: "variant",
+      type: '"primary" | "secondary" | "soft" | "outline" | "ghost" | "inverse" | "danger"',
+      default: "primary",
+      description: "Visual style of the button.",
+    },
+    {
+      name: "size",
+      type: '"xs" | "sm" | "md" | "lg" | "icon"',
+      default: "md",
+      description: "Height and padding scale of the button.",
+    },
+    {
+      name: "loading",
+      type: "boolean",
+      default: "false",
+      description: "Shows a spinner, disables input and announces the label.",
+    },
+    {
+      name: "loadingLabel",
+      type: "string",
+      default: '"Loading"',
+      description: "Screen-reader label used while `loading` is true.",
+    },
+    {
+      name: "asChild",
+      type: "boolean",
+      default: "false",
+      description: "Renders children as the element itself so you can wrap a Link or other control.",
+    },
+  ]}
+/>
+
+## Credits
+
+Built and maintained by the ElloraUI team. API conventions follow the accessible patterns established by Radix UI and shadcn/ui.

@@ -1,0 +1,332 @@
+---
+title: Data Table
+description: A config-driven table with search, sorting, selection and pagination.
+category: Components
+---
+
+The same bits as Table, wired into a working grid: client-side search,
+single-column sorting, row selection and pagination. Define `columns`, hand
+it `data`, flip the feature flags — nothing else to assemble.
+
+<ComponentPreview label="Search, sort, paginate" code={`"use client";
+
+import { DataTable, type DataTableColumn, Badge, IconButton } from "@elloraui/ui";
+import { MoreHorizontal } from "lucide-react";
+
+interface Project {
+  id: string;
+  name: string;
+  status: "Active" | "Paused" | "Draft";
+  storage: number;
+  members: number;
+  role: string;
+}
+
+const projects: Project[] = [
+  { id: "aurora", name: "Aurora", status: "Active", storage: 8.2, members: 12, role: "Owner" },
+  { id: "meridian", name: "Meridian", status: "Paused", storage: 3.1, members: 7, role: "Editor" },
+  { id: "halcyon", name: "Halcyon", status: "Draft", storage: 0.4, members: 2, role: "Viewer" },
+  { id: "nova", name: "Nova", status: "Active", storage: 1.9, members: 5, role: "Editor" },
+  { id: "quasar", name: "Quasar", status: "Active", storage: 5.6, members: 9, role: "Viewer" },
+  { id: "orion", name: "Orion", status: "Draft", storage: 0.1, members: 1, role: "Owner" },
+  { id: "pulsar", name: "Pulsar", status: "Paused", storage: 2.4, members: 4, role: "Editor" },
+  { id: "vega", name: "Vega", status: "Active", storage: 12.7, members: 21, role: "Owner" },
+];
+
+const statusTone: Record<Project["status"], "soft" | "outline" | "neutral"> = {
+  Active: "soft",
+  Paused: "outline",
+  Draft: "neutral",
+};
+
+const projectColumns: DataTableColumn<Project>[] = [
+  {
+    id: "name",
+    header: "Project",
+    sortValue: (row) => row.name,
+    cell: (row) => (
+      <span className="font-medium text-foreground">{row.name}</span>
+    ),
+  },
+  {
+    id: "status",
+    header: "Status",
+    sortable: true,
+    sortValue: (row) => row.status,
+    cell: (row) => <Badge variant={statusTone[row.status]}>{row.status}</Badge>,
+  },
+  {
+    id: "storage",
+    header: "Storage",
+    align: "right",
+    sortable: true,
+    sortValue: (row) => row.storage,
+    cell: (row) => \`\${row.storage.toFixed(1)} GB\`,
+  },
+  {
+    id: "members",
+    header: "Members",
+    align: "right",
+    sortable: true,
+    sortValue: (row) => row.members,
+    cell: (row) => String(row.members),
+  },
+  {
+    id: "actions",
+    header: "",
+    align: "right",
+    cell: () => (
+      <IconButton aria-label="Row actions" size="sm">
+        <MoreHorizontal className="size-4" />
+      </IconButton>
+    ),
+  },
+];
+
+export function DataTableBasic() {
+  return (
+    <DataTable
+      columns={projectColumns}
+      data={projects}
+      searchable
+      sortable
+      pageable
+      pageSize={5}
+    />
+  );
+}`} filename="data-table-demo.tsx">
+
+{/* prettier-ignore */}
+<demos.Tables.DataTableBasic />
+
+</ComponentPreview>
+
+## Installation
+
+<Install slug="data-table" />
+
+## Usage
+
+```tsx
+import { DataTable, type DataTableColumn } from "@elloraui/ui";
+
+const columns: DataTableColumn<Project>[] = [
+  { id: "name", header: "Project", sortValue: (row) => row.name },
+  { id: "status", header: "Status", sortable: true, sortValue: (row) => row.status },
+  { id: "storage", header: "Storage", align: "right", sortable: true, sortValue: (row) => row.storage },
+];
+
+<DataTable
+  columns={columns}
+  data={projects}
+  searchable
+  sortable
+  pageable
+  pageSize={5}
+/>
+```
+
+Every flag composes:
+
+| Prop        | What it turns on                                  |
+| ----------- | ------------------------------------------------- |
+| `searchable`| A search field filters rows across sortable columns. |
+| `sortable`  | Clickable headers cycle asc → desc → off.          |
+| `selectable`| Checkboxes per row plus a select-all header.       |
+| `pageable`  | Pagination footer driven by `pageSize` / `page`.   |
+
+
+## Examples
+
+Each example pairs a live preview with copyable source.
+
+## Rendering
+
+Use `cell` to render rich cells; use `sortValue` to supply the value used for
+sorting and search when it's not the displayed text. Rows also fall back to
+displaying `row[column.id]` when no `cell` is given.
+
+```tsx
+{
+  id: "status",
+  header: "Status",
+  cell: (row) => <Badge variant={tone[row.status]}>{row.status}</Badge>,
+  sortValue: (row) => row.status,
+}
+```
+
+## Selection
+
+<ComponentPreview label="Selectable" code={`import * as React from "react";
+import { Badge, DataTable, type DataTableColumn } from "@elloraui/ui";
+
+interface Project {
+  id: string;
+  name: string;
+  status: "Active" | "Paused" | "Draft";
+  storage: number;
+}
+
+const columns: DataTableColumn<Project>[] = [
+  {
+    id: "name",
+    header: "Project",
+    sortValue: (row) => row.name,
+    cell: (row) => (
+      <span className="font-medium text-foreground">{row.name}</span>
+    ),
+  },
+  {
+    id: "status",
+    header: "Status",
+    sortable: true,
+    sortValue: (row) => row.status,
+    cell: (row) => <Badge variant="soft">{row.status}</Badge>,
+  },
+  {
+    id: "storage",
+    header: "Storage",
+    align: "right",
+    sortable: true,
+    sortValue: (row) => row.storage,
+    cell: (row) => row.storage.toFixed(1) + " GB",
+  },
+];
+
+const projects: Project[] = [
+  { id: "aurora", name: "Aurora", status: "Active", storage: 8.2 },
+  { id: "meridian", name: "Meridian", status: "Paused", storage: 3.1 },
+  { id: "halcyon", name: "Halcyon", status: "Draft", storage: 0.4 },
+];
+
+export function ProjectTable() {
+  const [selected, setSelected] = React.useState<string[]>(["aurora"]);
+
+  return (
+    <DataTable
+      columns={columns}
+      data={projects}
+      selectable
+      selected={selected}
+      onSelectionChange={setSelected}
+    />
+  );
+}`} filename="data-table-selectable.tsx">
+
+{/* prettier-ignore */}
+<demos.Tables.DataTableSelection />
+
+</ComponentPreview>
+
+`selectable` adds a checkbox column. `getRowId` supplies stable ids (defaults
+to `row.id`); `defaultSelected` / `selected` + `onSelectionChange` manage the
+checked set. Selecting updates the footer count live.
+
+## Empty state
+
+<ComponentPreview label="Custom empty state" code={`import { DataTable, type DataTableColumn } from "@elloraui/ui";
+import { ArrowUpRight } from "lucide-react";
+
+const columns: DataTableColumn<{ id: string; name: string }>[] = [
+  {
+    id: "name",
+    header: "Project",
+    cell: (row) => row.name,
+  },
+];
+
+export function EmptyTable() {
+  return (
+    <DataTable
+      columns={columns}
+      data={[]}
+      emptyState={
+        <div className="flex flex-col items-center gap-2">
+          <ArrowUpRight className="size-5 text-faint" />
+          <p className="text-sm text-muted">No projects match right now.</p>
+        </div>
+      }
+    />
+  );
+}`} filename="data-table-custom-empty-state.tsx">
+
+{/* prettier-ignore */}
+<demos.Tables.DataTableEmpty />
+
+</ComponentPreview>
+
+When a search or dataset is empty, `emptyState` renders (a React node or
+string) in a dedicated row; a `loading` prop shows an inline spinner that
+respects the density.
+
+## Accessibility
+
+- Search has a matching `aria-label`; the header checkbox announces itself;
+  each row checkbox carries the row number.
+- Sorting headers are buttons with `aria-sort` and a visible state change —
+  not just an icon flip.
+- Pagination reuses the accessible [Pagination](/docs/components/pagination)
+  component.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: "columns",
+      type: "DataTableColumn<T>[]",
+      required: true,
+      description: "Column definitions (id, header, cell, sortValue).",
+    },
+    {
+      name: "data",
+      type: "T[]",
+      required: true,
+      description: "The rows.",
+    },
+    {
+      name: "searchable",
+      type: "boolean",
+      default: "false",
+      description: "Enable the search box.",
+    },
+    {
+      name: "sortable",
+      type: "boolean",
+      default: "false",
+      description: "Enable click-to-sort headers.",
+    },
+    {
+      name: "selectable",
+      type: "boolean",
+      default: "false",
+      description: "Enable row selection + select-all.",
+    },
+    {
+      name: "pageable",
+      type: "boolean",
+      default: "false",
+      description: "Paginate the rows automatically.",
+    },
+    {
+      name: "getRowId",
+      type: "(row, index) => string",
+      description: "Stable id per row.",
+    },
+    {
+      name: "loading",
+      type: "boolean",
+      default: "false",
+      description: "Shows an inline loading spinner.",
+    },
+    {
+      name: "emptyState",
+      type: "ReactNode",
+      description: "Content shown when there are no rows.",
+    },
+  ]}
+/>
+
+## Credits
+
+Built and maintained by the ElloraUI team. API conventions follow the accessible patterns established by Radix UI and shadcn/ui.

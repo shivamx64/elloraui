@@ -1,0 +1,161 @@
+---
+title: Badge
+description: A compact label for statuses, counts and mini callouts.
+category: Components
+---
+
+A badge draws attention to a small piece of state — a count, a status, a
+version — without interrupting the surrounding hierarchy.
+
+<ComponentPreview label="Badge variants" code={`"use client";
+
+import * as React from "react";
+import { Badge } from "@elloraui/ui";
+
+function Row(props: React.HTMLAttributes<HTMLDivElement>) {
+  return (
+    <div className="flex flex-wrap items-center justify-center gap-3" {...props} />
+  );
+}
+
+export function BadgeVariants() {
+  return (
+    <Row>
+      <Badge variant="solid">Solid</Badge>
+      <Badge variant="soft">Soft</Badge>
+      <Badge variant="outline">Outline</Badge>
+      <Badge variant="neutral">Neutral</Badge>
+    </Row>
+  );
+}`} filename="badge-demo.tsx">
+
+{/* prettier-ignore */}
+<demos.FeedbackDisplay.BadgeVariants />
+
+</ComponentPreview>
+
+## Installation
+
+<Install slug="badge" />
+
+
+## Usage
+
+Import the component from `@elloraui/ui` and compose it with your own content:
+
+```tsx
+import { Badge } from "@elloraui/ui";
+
+export function PlanBadge() {
+  return (
+    <Badge variant="soft" dot>
+      Pro plan
+    </Badge>
+  );
+}
+```
+
+
+## Examples
+
+Each example pairs a live preview with copyable source.
+
+## Variants
+
+| Variant    | Usage                             |
+| ---------- | --------------------------------- |
+| `solid`    | Highest emphasis — New, Live.     |
+| `soft`     | Filled, quiet status.             |
+| `outline`  | Bordered label.                   |
+| `neutral`  | Default for counts and versions.  |
+
+## Sizes
+
+<ComponentPreview label="Sizes" code={`import { Badge } from "@elloraui/ui";
+
+export function BadgeSizes() {
+  return (
+    <div className="flex items-center gap-3">
+      <Badge size="sm">Small</Badge>
+      <Badge size="md">Medium</Badge>
+      <Badge size="lg">Large</Badge>
+    </div>
+  );
+}`} filename="badge-sizes.tsx">
+
+<demos.FeedbackDisplay.BadgeSizes />
+
+</ComponentPreview>
+
+`sm` for dense tables, `md` for lists/menus, `lg` for section headers like
+"Beta" next to a page title.
+
+## With a dot
+
+`dot` renders a status indicator with the same elevated look:
+
+<ComponentPreview label="Dot" code={`import { Badge } from "@elloraui/ui";
+
+export function StatusBadges() {
+  return (
+    <div className="flex items-center gap-3">
+      <Badge variant="soft" dot>
+        Ready
+      </Badge>
+      <Badge variant="outline" dot>
+        Preview
+      </Badge>
+      <Badge variant="neutral" dot>
+        Archived
+      </Badge>
+    </div>
+  );
+}`} filename="badge-dot.tsx">
+
+<demos.FeedbackDisplay.BadgeDot />
+
+</ComponentPreview>
+
+```tsx
+import { Badge } from "@elloraui/ui";
+
+export function Status() {
+  return <Badge variant="soft" dot>Ready</Badge>;
+}
+```
+
+## Accessibility
+
+- A badge is a plain text span, so its label is exposed to assistive tech.
+- The optional dot is decorative (`aria-hidden`) and carries no meaning.
+- When a badge conveys status, make sure the surrounding text explains what
+  the status refers to.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: "variant",
+      type: '"solid" | "soft" | "outline" | "neutral"',
+      default: "neutral",
+      description: "Visual treatment of the badge.",
+    },
+    {
+      name: "size",
+      type: '"sm" | "md" | "lg"',
+      default: "md",
+      description: "Padding and type scale.",
+    },
+    {
+      name: "dot",
+      type: "boolean",
+      default: "false",
+      description: "Shows a small status dot before the label.",
+    },
+  ]}
+/>
+
+## Credits
+
+Built and maintained by the ElloraUI team. API conventions follow the accessible patterns established by Radix UI and shadcn/ui.

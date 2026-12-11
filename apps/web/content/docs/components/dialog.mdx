@@ -1,0 +1,314 @@
+---
+title: Dialog
+description: A modal that traps focus, blocks scroll and supports dismissals.
+category: Components
+---
+
+The foundation of the whole modal family. A dialog interrupts to collect an
+input or confirm a choice: focus is trapped inside, background scroll is
+locked, and all three dismissal paths (Escape, backdrop click, a close
+button) are wired from the start.
+
+<ComponentPreview label="Basic dialog" code={`"use client";
+
+import * as React from "react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogBody, DialogFooter, DialogClose, Button, Input } from "@elloraui/ui";
+
+export function DialogBasic() {
+  const [open, setOpen] = React.useState(false);
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>Open dialog</Button>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Share this project</DialogTitle>
+            <DialogDescription>
+              Send an invite link — anyone with it can view the workspace.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogBody>
+            <Input placeholder="team@example.com" aria-label="Email to invite" />
+          </DialogBody>
+          <DialogFooter>
+            <DialogClose asChild>
+              <Button variant="ghost">Cancel</Button>
+            </DialogClose>
+            <Button onClick={() => setOpen(false)}>Send invite</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}`} filename="dialog-demo.tsx">
+
+{/* prettier-ignore */}
+<demos.Overlays.DialogBasic />
+
+</ComponentPreview>
+
+## Installation
+
+<Install slug="dialog" />
+
+
+## Usage
+
+Import the component from `@elloraui/ui` and compose it with your own content:
+
+```tsx
+import * as React from "react";
+import {
+  Button,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@elloraui/ui";
+
+export function InviteDialog() {
+  const [open, setOpen] = React.useState(false);
+
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>Invite teammate</Button>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Invite a teammate</DialogTitle>
+            <DialogDescription>
+              They will get an email with a join link.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button onClick={() => setOpen(false)}>Send invite</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}
+```
+
+
+## Examples
+
+Each example pairs a live preview with copyable source.
+
+## Anatomy
+
+```tsx
+import {
+  Button,
+  Dialog,
+  DialogBody,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  Input,
+  Label,
+} from "@elloraui/ui";
+
+<Dialog>
+  <DialogTrigger asChild>
+    <Button>Share</Button>
+  </DialogTrigger>
+  <DialogContent>
+    <DialogHeader>
+      <DialogTitle>Share this project</DialogTitle>
+      <DialogDescription>Anyone with the link can view it.</DialogDescription>
+    </DialogHeader>
+    <DialogBody className="grid gap-2">
+      <Label htmlFor="invite-email">Email address</Label>
+      <Input id="invite-email" type="email" placeholder="teammate@company.com" />
+    </DialogBody>
+    <DialogFooter>
+      <DialogClose asChild><Button variant="ghost">Cancel</Button></DialogClose>
+      <Button>Send invite</Button>
+    </DialogFooter>
+  </DialogContent>
+</Dialog>
+```
+
+- `DialogTitle` primes `aria-labelledby`, `DialogDescription` primes
+  `aria-describedby` — title and description are announced on open.
+- `DialogBody` and `DialogFooter` are spacing helpers; `DialogClose`
+  renders a button that closes on click.
+- Without `DialogTrigger`, drive open state with `open` + `onOpenChange`.
+
+<ComponentPreview label="Trigger pattern" code={`import {
+  Button,
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@elloraui/ui";
+
+export function ConfirmDelete() {
+  return (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button variant="outline">Open with trigger</Button>
+      </DialogTrigger>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Confirm deletion</DialogTitle>
+          <DialogDescription>
+            This removes the workspace and everything in it. This action cannot
+            be undone.
+          </DialogDescription>
+        </DialogHeader>
+        <DialogFooter>
+          <DialogClose asChild>
+            <Button variant="ghost">Keep workspace</Button>
+          </DialogClose>
+          <Button variant="danger">Delete workspace</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}`} filename="dialog-trigger-pattern.tsx">
+
+{/* prettier-ignore */}
+<demos.Overlays.DialogTriggerDemo />
+
+</ComponentPreview>
+
+## Dismissals
+
+1. `Escape` closes and returns focus to the trigger.
+2. A click on the backdrop (outside the panel) closes.
+3. Any `DialogClose`.
+4. Call `setOpen(false)` yourself in a form submit.
+
+A close button is easy to add — see the demo.
+
+<ComponentPreview label="Form dialog" code={`import * as React from "react";
+import {
+  Button,
+  Dialog,
+  DialogBody,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  Input,
+  Textarea,
+} from "@elloraui/ui";
+import { Info } from "lucide-react";
+
+export function ReportIssue() {
+  const [open, setOpen] = React.useState(false);
+  const [message, setMessage] = React.useState("");
+
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>
+        <Info className="size-4" /> Report issue
+      </Button>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Report an issue</DialogTitle>
+            <DialogDescription>
+              Tell us what went wrong — screenshots help.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogBody className="space-y-3">
+            <Input placeholder="Component or page" aria-label="Issue location" />
+            <Textarea
+              placeholder="Describe the problem…"
+              aria-label="Issue description"
+              rows={3}
+              value={message}
+              onChange={(event) => setMessage(event.target.value)}
+            />
+          </DialogBody>
+          <DialogFooter>
+            <DialogClose asChild>
+              <Button variant="ghost">Cancel</Button>
+            </DialogClose>
+            <Button onClick={() => setOpen(false)}>Send report</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}`} filename="dialog-form-dialog.tsx">
+
+{/* prettier-ignore */}
+<demos.Overlays.DialogForm />
+
+</ComponentPreview>
+
+## Just the dialog
+
+`Dialog` is one implementation with three presentations — `Dialog`, `Drawer`
+(bottom sheet) and `Sheet` (side panel). All share the modal machinery:
+scroll lock, focus trap, escape and return-focus. Swap the suffix to change
+the presentation, nothing else in the layout must change.
+
+## Accessibility
+
+- `role="dialog"` with `aria-modal="true"`; the title and description feed
+  `aria-labelledby` / `aria-describedby`.
+- A focus trap cycles with `Tab`, honoring `disabled` items, and returns
+  focus where the user left it on close.
+- Scroll is locked for the whole page; the panel itself scrolls.
+
+## Props
+
+<PropsTable
+  props={[
+    {
+      name: "open",
+      type: "boolean",
+      description: "Controlled open state.",
+    },
+    {
+      name: "defaultOpen",
+      type: "boolean",
+      default: "false",
+      description: "Initial state when uncontrolled.",
+    },
+    {
+      name: "onOpenChange",
+      type: "(open: boolean) => void",
+      description: "Called with the next open state.",
+    },
+    {
+      name: "variant",
+      type: '"dialog" | "drawer" | "sheet"',
+      default: "dialog",
+      description: "Presentation surface for the content.",
+    },
+    {
+      name: "side",
+      type: '"left" | "right"',
+      default: "right",
+      description: "Edge the sheet slides from.",
+    },
+    {
+      name: "asChild",
+      type: "boolean",
+      default: "false",
+      description: "Merge trigger styles into your own element.",
+    },
+  ]}
+/>
+
+## Credits
+
+Built and maintained by the ElloraUI team. API conventions follow the accessible patterns established by Radix UI and shadcn/ui.
